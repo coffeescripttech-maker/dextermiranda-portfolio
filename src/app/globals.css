@@ -1,0 +1,191 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Design tokens — docs/DESIGN_SYSTEM.md
+   ------------------------------------------------------------------ */
+:root {
+  --paper: #f8f7f4;
+  --paper-elevated: #ffffff;
+  --ink: #171717;
+  --ink-muted: #6b6a66;
+  --rule: #e5e3de;
+  --accent: #4f5d3a;
+  --accent-soft: #e9ece2;
+  --surface-dark: #181818;
+  --on-dark: #f8f7f4;
+  --on-dark-muted: #a8a6a0;
+  --rule-dark: #2e2e2e;
+
+  --gutter: 20px;
+  --container-max: 1440px;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --gutter: 32px;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 56px;
+  }
+}
+
+@media (min-width: 1440px) {
+  :root {
+    --gutter: 80px;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-elevated: var(--paper-elevated);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-rule: var(--rule);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-surface-dark: var(--surface-dark);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-muted: var(--on-dark-muted);
+  --color-rule-dark: var(--rule-dark);
+
+  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  --shadow-sheet: 0 24px 60px -20px rgb(24 24 24 / 0.25);
+  --shadow-nav: 0 1px 0 0 var(--rule);
+}
+
+/* ------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------ */
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    text-rendering: optimizeLegibility;
+  }
+
+  @media (min-width: 768px) {
+    body {
+      font-size: 1.0625rem;
+    }
+  }
+
+  ::selection {
+    background-color: var(--accent);
+    color: var(--paper);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------------------
+   Shared layout and type utilities
+   ------------------------------------------------------------------ */
+@layer components {
+  .container-ed {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .section-pad {
+    padding-block: clamp(5rem, 10vw, 10rem);
+  }
+
+  .rule-top {
+    border-top: 1px solid var(--rule);
+  }
+
+  .text-hero {
+    font-family: var(--font-serif);
+    font-size: clamp(2.75rem, 7.5vw, 7rem);
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+  }
+
+  .text-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2.25rem, 5vw, 4.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+  }
+
+  .text-section {
+    font-family: var(--font-serif);
+    font-size: clamp(1.875rem, 3.6vw, 3.25rem);
+    line-height: 1.06;
+    letter-spacing: -0.01em;
+  }
+
+  .text-project {
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 2.4vw, 2.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.005em;
+  }
+
+  .text-lead {
+    font-size: clamp(1.125rem, 1.4vw, 1.375rem);
+    line-height: 1.5;
+    max-width: 54ch;
+  }
+
+  .text-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .prose-ed {
+    max-width: 62ch;
+  }
+}

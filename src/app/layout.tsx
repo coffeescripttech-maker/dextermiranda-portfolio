@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono, Geist_Pixel } from "next/font/google";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
+import { GuideTour } from "@/components/tour/GuideTour";
 import { site } from "@/data/site";
 import "./globals.css";
 
@@ -73,6 +74,7 @@ export default function RootLayout({
           <div className="mx-auto w-full max-w-2xl px-6">{children}</div>
         </main>
         <Footer />
+        <GuideTour />
       </body>
     </html>
   );

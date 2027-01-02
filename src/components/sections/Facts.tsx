@@ -21,6 +21,7 @@ export function Facts() {
   return (
     <section
       aria-label="At a glance"
+      data-guide="stats"
       className="grid grid-cols-3 divide-x divide-g200 border-t border-g200"
     >
       {facts.map((fact, index) => (

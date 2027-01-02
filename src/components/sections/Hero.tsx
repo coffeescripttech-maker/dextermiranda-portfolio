@@ -1,24 +1,28 @@
+import Image from "next/image";
 import { hero, site } from "@/data/site";
 
 export function Hero() {
   return (
     <section aria-labelledby="hero-heading" className="relative pb-16 pt-20 sm:pt-28">
       <div className="grid gap-9 sm:grid-cols-[18rem_1fr] sm:items-stretch sm:gap-10">
-        {/* Monogram tile */}
+        {/* Portrait tile: dot field behind the photo */}
         <div className="reveal d1 w-full sm:max-w-[18rem]">
-          <div className="mask-fade-bottom relative aspect-square w-full select-none overflow-hidden">
+          <div className="relative aspect-square w-full select-none">
             <div
               aria-hidden="true"
               className="halftone halftone-wide absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_80%_80%_at_50%_35%,#000_25%,transparent_80%)]"
             />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <span
-                aria-hidden="true"
-                className="font-pixel text-[5.5rem] leading-none tracking-tight text-ink"
-              >
-                DM
-              </span>
-            </div>
+            <Image
+              src="/images/profile-halftone.webp"
+              alt={site.name}
+              width={880}
+              height={880}
+              preload
+              fetchPriority="high"
+              sizes="(min-width: 640px) 18rem, 100vw"
+              draggable={false}
+              className="profile-fade relative block h-full w-full object-cover object-top"
+            />
           </div>
         </div>
 
@@ -26,6 +30,7 @@ export function Hero() {
         <div className="reveal d2 sm:flex sm:h-full sm:flex-col">
           <h1
             id="hero-heading"
+            data-guide="name"
             className="font-pixel text-3xl leading-none sm:text-[2.15rem]"
           >
             {site.name}
@@ -44,7 +49,10 @@ export function Hero() {
             </p>
           ))}
 
-          <div className="reveal d3 mt-7 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[12px] text-g500 sm:mt-auto sm:pt-3">
+          <div
+            data-guide="socials"
+            className="reveal d3 mt-7 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[12px] text-g500 sm:mt-auto sm:pt-3"
+          >
             {site.socials
               .filter((social): social is typeof social & { href: string } => Boolean(social.href))
               .map((social) => (

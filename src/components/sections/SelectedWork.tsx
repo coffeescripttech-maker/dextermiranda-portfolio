@@ -22,7 +22,7 @@ export function SelectedWork() {
       </div>
 
       {projects.length > 0 ? (
-        <div className="reveal d3">
+        <div className="reveal d3" data-guide="featured">
           <ProjectDeck projects={projects} />
         </div>
       ) : (

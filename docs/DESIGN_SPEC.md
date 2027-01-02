@@ -160,7 +160,7 @@ Line-height 1.65 body, 1.8 for intro copy.
 
 | Reference element | Dexter Miranda version |
 |---|---|
-| Portrait photo with dissolve | 18rem monogram tile "DM" over a halftone field with the same bottom dissolve. No fake photo. |
+| Portrait photo with dissolve | 18rem square tile: halftone dot field behind, cutout portrait (`/images/profile-halftone.webp`, from `assets/profile-halftone.webp`) on top with `.profile-fade` mask (fades bottom and corners into the dots). Alt = site name. |
 | Name + two intro paragraphs + socials | Name in Geist Pixel; two paragraphs from `hero.paragraphs`; socials in mono (GitHub ↗, LinkedIn ↗, Email). |
 | Affiliation strip | Removed (no affiliations data). |
 | Stats strip | Three factual counts computed from data: case studies, roles, tools in the stack. Each links to the matching section. |
@@ -169,6 +169,7 @@ Line-height 1.65 body, 1.8 for intro copy.
 | 03 — experience rows | "02 — experience": year / role / organisation rows + "full history →" to `/about#experience`. |
 | Stack chips | Same block inside the experience section: "Stack" + "view all →" (`/about#stack`), all confirmed tools as chips. |
 | Say hello | "Get in touch" label, "Say hello" heading, `contactCta.body`, email box with Copy, "Open mail app", extra links (contact page, socials). |
+| Guided cursor tour ("Want a quick tour?") | Home only, desktop with fine pointer and no reduced motion. First visit in a browser session: a centred card asks before touring; after that a replay pill ("take the tour again" + dismiss) sits at the bottom centre of the content column. On tour, a hand-drawn-feel arrow with a typed speech bubble visits the hero name, socials, stats, selected work deck, then the sidebar links and email. `?tour` starts it at once. Copy and steps live in `src/data/tour.ts`; targets use `data-guide` attributes. |
 | Minimal footer | Hairline, mono `© 2026 Dexter Miranda`, "Back to top ↑". No dark footer. |
 | /projects | Pixel title "projects", lead, project cards with cover image, badges, monogram tile, summary, stack chips, case-study + site/source links. |
 | /projects/[slug] | `← all projects` link, title, intro, meta block (role, contribution, stack), cover image, then hairline-separated sections with mono uppercase labels: Overview, The problem, Objectives, My role, Technology stack, Architecture and technical decisions, Design and development process, Key features, Challenges and solutions, Verified outcomes, Screenshots, Live demo and source code. |
@@ -180,13 +181,14 @@ Line-height 1.65 body, 1.8 for intro copy.
 - `layout/Navbar.tsx` — sidebar + mobile bar + state (client).
 - `layout/MobileMenu.tsx` — full-screen menu (client, focus trap, Esc).
 - `layout/Footer.tsx`, `layout/BackToTop.tsx`.
-- `sections/Hero.tsx` — monogram, name, paragraphs, socials, stats strip.
+- `sections/Hero.tsx` — portrait tile (halftone field + faded photo), name, paragraphs, socials, stats strip.
 - `sections/SelectedWork.tsx` — heading row + `projects/ProjectDeck.tsx` (client).
 - `sections/Experience.tsx` — experience rows + stack chips.
 - `sections/ContactCTA.tsx` — say-hello block using `ui/CopyEmail.tsx`.
 - `projects/ProjectCard.tsx` — card for `/projects`.
 - `projects/ProjectDetails.tsx` — case study sections.
 - `ui/PageIntro.tsx`, `ui/SectionHeading.tsx`, `ui/BrandIcons.tsx`, `ui/CopyEmail.tsx`.
+- `tour/GuideTour.tsx` — guided cursor tour on the home page (client), steps and lines from `data/tour.ts`.
 
 Delete unused old components: `motion/Reveal.tsx`, `ui/Button.tsx`,
 `ui/PageHeader.tsx`, `ui/SectionHeader.tsx`, `projects/ProjectGrid.tsx`,
@@ -202,6 +204,9 @@ Delete unused old components: `motion/Reveal.tsx`, `ui/Button.tsx`,
 - Deck: click, Enter/Space on side cards; arrow keys Left/Right move focus/centre;
   only the centre card's links are clickable; reduced motion keeps the same states
   without transitions.
+- Guided cursor tour (home only, desktop, fine pointer, no reduced motion): cursor glides on a
+  bowed path with a small human overshoot, speech bubble types at a human pace, targets
+  get a hover highlight. Esc stops the tour; mobile menu, touch and reduced motion hide it.
 - Smooth scroll (`scroll-behavior: smooth`, `scroll-padding-top: 4.5rem`).
 - No scroll-triggered reveal animations, no parallax, no fake terminals.
 

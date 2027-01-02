@@ -16,6 +16,20 @@ const routeIcons = {
   "/contact": Mail,
 } as const;
 
+/** Targets for the guided cursor tour (src/data/tour.ts). */
+const routeGuides: Record<string, string> = {
+  "/": "nav-home",
+  "/about": "nav-about",
+  "/projects": "nav-projects",
+  "/contact": "nav-contact",
+};
+
+const sectionGuides: Record<string, string> = {
+  "/#work": "nav-work",
+  "/#experience": "nav-experience",
+  "/#stack": "nav-stack",
+};
+
 function isActiveRoute(pathname: string, href: string, exact?: boolean): boolean {
   if (exact) return pathname === href;
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -52,6 +66,7 @@ export function Navbar() {
       {/* Sidebar (lg+) */}
       <nav
         aria-label="Primary"
+        data-guide="sidebar"
         className="site-nav fixed inset-y-0 z-50 hidden w-56 flex-col px-7 py-8 lg:flex"
       >
         <Link
@@ -70,6 +85,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
+                  data-guide={routeGuides[item.href]}
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "relative inline-flex w-fit items-center gap-2.5 hover:text-ink",
@@ -96,6 +112,7 @@ export function Navbar() {
               <Link
                 key={item.href}
                 href={item.href}
+                data-guide={sectionGuides[item.href]}
                 className="relative inline-flex w-fit items-center gap-2.5 text-g500 hover:text-ink"
               >
                 {item.label}
@@ -129,6 +146,7 @@ export function Navbar() {
             {site.email ? (
               <a
                 href={`mailto:${site.email}`}
+                data-guide="email"
                 className="mt-1.5 inline-flex w-fit items-center gap-2 font-mono text-[12.5px] text-ink hover:text-g500"
               >
                 <Mail aria-hidden="true" size={14} strokeWidth={1.5} />

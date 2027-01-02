@@ -1,67 +1,71 @@
-"use client";
-
-import { motion, useReducedMotion, type Variants } from "motion/react";
-import { ButtonLink } from "@/components/ui/Button";
 import { hero, site } from "@/data/site";
 
-const container: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.08, delayChildren: 0.05 } },
-};
-
-const item: Variants = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.6, ease: "easeOut" } },
-};
-
 export function Hero() {
-  const reduce = useReducedMotion();
-
   return (
-    <section aria-labelledby="hero-heading" className="container-ed pb-20 pt-10 md:pb-28 md:pt-16 lg:pb-36 lg:pt-20">
-      <motion.div
-        variants={container}
-        initial={reduce ? false : "hidden"}
-        animate="show"
-        className="flex flex-col"
-      >
-        <motion.div variants={item} className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-rule pt-5">
-          <p className="text-label flex items-center gap-3">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
-            {hero.label}
-          </p>
-          {site.availability ? (
-            <p className="text-label text-accent">{site.availability}</p>
-          ) : null}
-        </motion.div>
-
-        <motion.h1
-          id="hero-heading"
-          variants={item}
-          className="text-hero mt-16 max-w-[15ch] md:mt-24 lg:mt-28"
-        >
-          {hero.headline}
-        </motion.h1>
-
-        <div className="mt-14 grid gap-10 md:mt-20 md:grid-cols-12 md:items-end md:gap-8">
-          <motion.p
-            variants={item}
-            className="text-lead text-ink-muted md:col-span-6 lg:col-span-5"
-          >
-            {hero.intro}
-          </motion.p>
-
-          <motion.div
-            variants={item}
-            className="flex flex-wrap gap-3 md:col-span-6 md:col-start-7 md:justify-end lg:col-span-5 lg:col-start-8"
-          >
-            <ButtonLink href={hero.primaryCta.href}>{hero.primaryCta.label}</ButtonLink>
-            <ButtonLink href={hero.secondaryCta.href} variant="secondary">
-              {hero.secondaryCta.label}
-            </ButtonLink>
-          </motion.div>
+    <section aria-labelledby="hero-heading" className="relative pb-16 pt-20 sm:pt-28">
+      <div className="grid gap-9 sm:grid-cols-[18rem_1fr] sm:items-stretch sm:gap-10">
+        {/* Monogram tile */}
+        <div className="reveal d1 w-full sm:max-w-[18rem]">
+          <div className="mask-fade-bottom relative aspect-square w-full select-none overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="halftone halftone-wide absolute inset-0 opacity-30 [mask-image:radial-gradient(ellipse_80%_80%_at_50%_35%,#000_25%,transparent_80%)]"
+            />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <span
+                aria-hidden="true"
+                className="font-pixel text-[5.5rem] leading-none tracking-tight text-ink"
+              >
+                DM
+              </span>
+            </div>
+          </div>
         </div>
-      </motion.div>
+
+        {/* Name, intro, socials */}
+        <div className="reveal d2 sm:flex sm:h-full sm:flex-col">
+          <h1
+            id="hero-heading"
+            className="font-pixel text-3xl leading-none sm:text-[2.15rem]"
+          >
+            {site.name}
+          </h1>
+
+          {hero.paragraphs.map((paragraph, index) => (
+            <p
+              key={paragraph}
+              className={
+                index === 0
+                  ? "mt-6 text-[15px] leading-[1.95] text-g600 sm:mt-3.5 sm:text-[13.5px]"
+                  : "mt-5 text-[15px] leading-[1.95] text-g600 sm:mt-2 sm:text-[13.5px]"
+              }
+            >
+              {paragraph}
+            </p>
+          ))}
+
+          <div className="reveal d3 mt-7 flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-[12px] text-g500 sm:mt-auto sm:pt-3">
+            {site.socials
+              .filter((social): social is typeof social & { href: string } => Boolean(social.href))
+              .map((social) => (
+                <a
+                  key={social.label}
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-ink"
+                >
+                  {social.label.toLowerCase()} ↗
+                </a>
+              ))}
+            {site.email ? (
+              <a href={`mailto:${site.email}`} className="hover:text-ink">
+                {site.email}
+              </a>
+            ) : null}
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

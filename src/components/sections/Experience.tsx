@@ -1,66 +1,96 @@
-import { Reveal } from "@/components/motion/Reveal";
-import { SectionHeader } from "@/components/ui/SectionHeader";
+import Link from "next/link";
 import { getExperience } from "@/data/experience";
-import { formatRange } from "@/lib/utils";
+import { getConfirmedSkillGroups, skillGroups } from "@/data/skills";
 
 export function Experience() {
   const items = getExperience();
+  const confirmed = getConfirmedSkillGroups();
+  const groups = confirmed.length > 0 ? confirmed : skillGroups;
+  const hasConfirmed = confirmed.length > 0;
+  const tools = Array.from(new Set(groups.flatMap((group) => group.items)));
+  const shownTools = tools.slice(0, 12);
 
   return (
-    <section id="experience" aria-labelledby="experience-heading" className="container-ed section-pad">
-      <SectionHeader index="04" label="Experience" />
-
-      <Reveal className="mt-10 md:mt-14">
-        <h2 id="experience-heading" className="text-section max-w-[16ch]">
-          Where I have worked and learned.
+    <section id="experience" aria-labelledby="experience-heading" className="scroll-mt-24 py-14">
+      <div className="mb-6 flex items-baseline justify-between">
+        <h2 id="experience-heading" className="font-pixel text-sm text-g400">
+          02 — experience
         </h2>
+        <Link
+          href="/about#experience"
+          className="font-mono text-[11px] uppercase tracking-wider text-g500 hover:text-ink"
+        >
+          full history →
+        </Link>
+      </div>
 
-        {items.length > 0 ? (
-          <ol className="mt-12 md:mt-16">
-            {items.map((item) => (
-              <li
-                key={`${item.organization}-${item.start}`}
-                className="grid gap-4 border-t border-rule py-8 md:grid-cols-12 md:gap-8"
+      {items.length > 0 ? (
+        <div className="divide-y divide-g200 border-y border-g200">
+          {items.map((item) => (
+            <div
+              key={`${item.organization}-${item.start}`}
+              className="grid grid-cols-12 items-baseline gap-3 py-2.5"
+            >
+              <div className="col-span-2 font-mono text-[11px] text-g400">
+                {item.start.slice(0, 4)}
+              </div>
+              <div className="col-span-10 text-[14px] font-medium text-ink sm:col-span-6">
+                {item.role}
+              </div>
+              <div className="col-span-12 text-[13px] text-g500 sm:col-span-4 sm:text-right">
+                {item.organization}
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div className="border-y border-g200 py-5">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-g400">
+            Experience details pending
+          </p>
+          <p className="mt-2 max-w-[56ch] text-[13px] leading-relaxed text-g500">
+            Employment, internships, and relevant education will appear here once they are
+            confirmed. Roles appear with dates, responsibilities, and outcomes only.
+          </p>
+        </div>
+      )}
+
+      <div id="stack" className="mt-7 scroll-mt-24">
+        <div className="mb-4 flex items-baseline justify-between">
+          <h3 className="font-mono text-[11px] uppercase tracking-wider text-g400">Stack</h3>
+          <Link
+            href="/about#stack"
+            className="font-mono text-[11px] uppercase tracking-wider text-g500 hover:text-ink"
+          >
+            view all →
+          </Link>
+        </div>
+
+        {hasConfirmed ? (
+          <div className="flex flex-wrap gap-2">
+            {shownTools.map((tech) => (
+              <span
+                key={tech}
+                className="rounded-md border border-g200 bg-white px-2.5 py-1 font-mono text-[12px] text-g600"
               >
-                <p className="text-label text-ink-muted md:col-span-3 md:pt-1.5">
-                  {formatRange(item.start, item.end)}
-                </p>
-                <div className="md:col-span-9">
-                  <h3 className="text-project">{item.role}</h3>
-                  <p className="mt-1.5 text-sm text-ink-muted">
-                    {item.organization}
-                    {item.location ? ` — ${item.location}` : null}
-                  </p>
-                  {item.summary ? (
-                    <p className="prose-ed mt-4 text-ink-muted">{item.summary}</p>
-                  ) : null}
-                  {item.responsibilities.length > 0 ? (
-                    <ul className="mt-4 flex flex-col gap-2">
-                      {item.responsibilities.map((line) => (
-                        <li key={line} className="flex gap-3">
-                          <span
-                            aria-hidden="true"
-                            className="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-accent"
-                          />
-                          <span className="prose-ed">{line}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </div>
-              </li>
+                {tech}
+              </span>
             ))}
-          </ol>
-        ) : (
-          <div className="mt-12 border-t border-rule py-8 md:mt-16">
-            <p className="text-label text-ink-muted">Experience details pending</p>
-            <p className="mt-3 max-w-[58ch] text-sm text-ink-muted">
-              Employment, internships, and relevant education will appear here once they are
-              confirmed. Roles appear with dates, responsibilities, and outcomes only.
-            </p>
+            {tools.length > shownTools.length ? (
+              <Link
+                href="/about#stack"
+                className="rounded-md border border-dashed border-g300 px-2.5 py-1 font-mono text-[12px] text-g500 hover:border-g500 hover:text-ink"
+              >
+                + more
+              </Link>
+            ) : null}
           </div>
+        ) : (
+          <p className="font-mono text-[11px] uppercase tracking-wider text-g400">
+            Not yet confirmed
+          </p>
         )}
-      </Reveal>
+      </div>
     </section>
   );
 }

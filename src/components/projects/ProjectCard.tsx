@@ -1,129 +1,120 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ExternalLink } from "lucide-react";
-import { GithubIcon } from "@/components/ui/BrandIcons";
-import { cn } from "@/lib/utils";
+import { Tag } from "lucide-react";
 import type { Project } from "@/types";
 
-interface ProjectShowcaseProps {
-  project: Project;
-  index: number;
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => word[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
 }
 
-/**
- * Large editorial project showcase. Shows the first screenshot, then a meta
- * block with role, contribution, stack, and links. Alternates alignment.
- */
-export function ProjectShowcase({ project, index }: ProjectShowcaseProps) {
-  const reversed = index % 2 === 1;
+export function ProjectCard({ project }: { project: Project }) {
   const shot = project.screenshots[0];
-  const number = String(index + 1).padStart(2, "0");
   const caseHref = `/projects/${project.slug}`;
 
   return (
-    <article className="grid gap-8 md:grid-cols-12 md:gap-x-8 md:gap-y-10">
-      <div
-        className={cn(
-          "md:row-start-1",
-          reversed ? "md:col-span-10 md:col-start-3" : "md:col-span-11 md:col-start-1",
-        )}
-      >
-        <Link
-          href={caseHref}
-          className="group block overflow-hidden border border-rule bg-paper-elevated"
-          tabIndex={-1}
-          aria-hidden="true"
-        >
-          <div className="relative aspect-[16/10]">
-            {shot ? (
-              <Image
-                src={shot.src}
-                alt=""
-                fill
-                sizes="(min-width: 1024px) 80vw, 100vw"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.01] motion-reduce:transform-none"
-              />
-            ) : (
-              <div className="flex h-full items-center justify-center px-6">
-                <p className="text-label text-ink-muted">Screenshot pending</p>
-              </div>
-            )}
-          </div>
-        </Link>
+    <article className="group rounded-2xl border border-g200 bg-white p-5 transition-colors hover:border-g300">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-white">
+          <Tag aria-hidden="true" size={9} strokeWidth={2} />
+          {project.category}
+        </span>
+        {project.year ? (
+          <span className="rounded-full border border-g300 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-g500">
+            {project.year}
+          </span>
+        ) : null}
+        <span className="rounded-full border border-g300 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-g500">
+          Case study
+        </span>
       </div>
 
-      <div
-        className={cn(
-          "md:row-start-2",
-          reversed
-            ? "md:col-span-5 md:col-start-1"
-            : "md:col-span-5 md:col-start-7",
-        )}
-      >
-        <p className="text-label text-ink-muted">
-          {number} / {project.category}
-        </p>
-        <h3 className="text-project mt-4">
-          <Link href={caseHref} className="transition-colors hover:text-accent">
+      <div className="mt-4 flex items-center gap-3.5">
+        <span
+          aria-hidden="true"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-g200 bg-g50 font-pixel text-base leading-none text-ink shadow-sm"
+        >
+          {initials(project.name)}
+        </span>
+        <h2 className="font-pixel text-base leading-tight text-ink">
+          <Link href={caseHref} className="hover:text-g500">
             {project.name}
           </Link>
-        </h3>
-        <p className="mt-4 max-w-[52ch] text-ink-muted">{project.summary}</p>
+        </h2>
+      </div>
 
-        <dl className="mt-8 grid gap-x-6 gap-y-4 border-t border-rule pt-5 text-sm sm:grid-cols-2">
-          <div>
-            <dt className="text-label text-ink-muted">Role</dt>
-            <dd className="mt-1.5">{project.role}</dd>
-          </div>
-          <div>
-            <dt className="text-label text-ink-muted">Contribution</dt>
-            <dd className="mt-1.5">{project.contribution}</dd>
-          </div>
-          <div className="sm:col-span-2">
-            <dt className="text-label text-ink-muted">Stack</dt>
-            <dd className="mt-2 flex flex-wrap gap-1.5">
-              {project.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-[2px] bg-accent-soft px-2 py-1 font-mono text-xs text-ink"
-                >
-                  {tech}
-                </span>
-              ))}
-            </dd>
-          </div>
-        </dl>
+      <p className="mt-3 text-[13px] leading-relaxed text-g600">{project.summary}</p>
 
-        <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium">
-          <Link
-            href={caseHref}
-            className="underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+      {shot ? (
+        <Link
+          href={caseHref}
+          tabIndex={-1}
+          aria-hidden="true"
+          className="mt-4 block overflow-hidden rounded-lg border border-g200"
+        >
+          <span className="relative block aspect-[1392/752] overflow-hidden bg-g50">
+            <Image
+              src={shot.src}
+              alt=""
+              fill
+              sizes="(min-width: 768px) 624px, 100vw"
+              className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transform-none"
+            />
+          </span>
+        </Link>
+      ) : null}
+
+      {project.stack.length > 0 ? (
+        <ul className="mt-4 flex flex-wrap gap-2">
+          {project.stack.map((tech) => (
+            <li
+              key={tech}
+              className="rounded-md border border-g200 bg-white px-2.5 py-1 font-mono text-[12px] text-g600"
+            >
+              {tech}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      <div className="mt-5 flex items-center gap-2 border-t border-g100 pt-4">
+        <Link
+          href={caseHref}
+          className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-white hover:bg-g700"
+        >
+          Read case study →
+        </Link>
+        {project.liveUrl ? (
+          <a
+            href={project.liveUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${project.name} website`}
+            className="ml-auto font-mono text-[10px] uppercase tracking-wider text-g500 hover:text-ink"
           >
-            Read the case study
-          </Link>
-          {project.liveUrl ? (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-            >
-              Live demo
-              <ExternalLink aria-hidden="true" size={14} strokeWidth={1.5} />
-            </a>
-          ) : null}
-          {project.repoUrl ? (
-            <a
-              href={project.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-            >
-              <GithubIcon size={14} />
-              Source code
-            </a>
-          ) : null}
-        </div>
+            site ↗
+          </a>
+        ) : null}
+        {project.repoUrl ? (
+          <a
+            href={project.repoUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${project.name} source code`}
+            className={
+              project.liveUrl
+                ? "font-mono text-[10px] uppercase tracking-wider text-g500 hover:text-ink"
+                : "ml-auto font-mono text-[10px] uppercase tracking-wider text-g500 hover:text-ink"
+            }
+          >
+            source ↗
+          </a>
+        ) : null}
       </div>
     </article>
   );

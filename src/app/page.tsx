@@ -1,18 +1,26 @@
-import { AboutPreview } from "@/components/sections/AboutPreview";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 import { Experience } from "@/components/sections/Experience";
-import { Expertise } from "@/components/sections/Expertise";
-import { FeaturedProjects } from "@/components/sections/FeaturedProjects";
+import { Facts } from "@/components/sections/Facts";
 import { Hero } from "@/components/sections/Hero";
+import { SelectedWork } from "@/components/sections/SelectedWork";
 
 export default function Home() {
   return (
     <>
       <Hero />
-      <AboutPreview />
-      <FeaturedProjects />
-      <Expertise />
+      <div className="reveal d4">
+        <Facts />
+      </div>
+      <div
+        aria-hidden="true"
+        className="halftone halftone-wide mask-fade-x my-2 h-6 w-full opacity-[0.18]"
+      />
+      <SelectedWork />
       <Experience />
+      <div
+        aria-hidden="true"
+        className="halftone halftone-wide mask-fade-x my-2 h-10 w-full opacity-[0.15]"
+      />
       <ContactCTA />
     </>
   );

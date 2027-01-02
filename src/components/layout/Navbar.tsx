@@ -3,122 +3,169 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu } from "lucide-react";
-import { navigation } from "@/data/navigation";
+import { Folder, House, Mail, Menu, User } from "lucide-react";
+import { navigation, sectionNavigation } from "@/data/navigation";
 import { site } from "@/data/site";
 import { cn } from "@/lib/utils";
 import { MobileMenu } from "./MobileMenu";
 
-function resolveActive(pathname: string, hash: string): string | null {
-  if (pathname === "/" && hash === "#experience") return "/#experience";
-  const match = navigation.find((item) =>
-    item.href.startsWith("/#")
-      ? false
-      : item.exact
-        ? pathname === item.href
-        : pathname === item.href || pathname.startsWith(`${item.href}/`),
-  );
-  return match?.href ?? null;
+const routeIcons = {
+  "/": House,
+  "/about": User,
+  "/projects": Folder,
+  "/contact": Mail,
+} as const;
+
+function isActiveRoute(pathname: string, href: string, exact?: boolean): boolean {
+  if (exact) return pathname === href;
+  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export function Navbar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [activeHref, setActiveHref] = useState<string | null>(() =>
-    resolveActive(pathname, ""),
-  );
   const menuButtonRef = useRef<HTMLButtonElement>(null);
-
-  // Keep the active link in sync with route and hash changes.
-  useEffect(() => {
-    const update = () => setActiveHref(resolveActive(pathname, window.location.hash));
-    update();
-    window.addEventListener("hashchange", update);
-    window.addEventListener("popstate", update);
-    return () => {
-      window.removeEventListener("hashchange", update);
-      window.removeEventListener("popstate", update);
-    };
-  }, [pathname]);
-
-  // Add a hairline under the bar after scroll.
-  useEffect(() => {
-    const update = () => setScrolled(window.scrollY > 8);
-    update();
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
-  }, []);
 
   const closeMenu = useCallback(() => {
     setOpen(false);
     menuButtonRef.current?.focus();
   }, []);
 
+  // Lock scroll while the menu is open.
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previous;
+    };
+  }, [open]);
+
   return (
-    <header
-      className={cn(
-        "sticky top-0 z-40 bg-paper transition-shadow duration-200",
-        scrolled && "shadow-nav",
-      )}
-    >
-      <div className="container-ed flex h-20 items-center justify-between gap-6">
+    <>
+      {/* Page-wide halftone backdrop */}
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0">
+        <div className="halftone halftone-wide mask-tr absolute right-0 top-0 h-[70vh] w-[65vw] opacity-[0.16]" />
+        <div className="halftone mask-bl absolute bottom-0 left-0 h-[60vh] w-[55vw] opacity-[0.13]" />
+      </div>
+
+      {/* Sidebar (lg+) */}
+      <nav
+        aria-label="Primary"
+        className="site-nav fixed inset-y-0 z-50 hidden w-56 flex-col px-7 py-8 lg:flex"
+      >
         <Link
           href="/"
-          className="font-serif text-[1.6rem] leading-none tracking-tight transition-colors hover:text-accent"
+          className="shrink-0 font-pixel text-[15px] leading-none hover:opacity-60"
         >
           {site.name}
         </Link>
 
-        <nav aria-label="Primary" className="hidden lg:block">
-          <ul className="flex items-center gap-8">
+        <div className="mt-9 flex flex-1 flex-col gap-4 overflow-y-auto font-mono text-[13px]">
+          <div className="flex flex-col gap-2.5">
             {navigation.map((item) => {
-              const isActive = activeHref === item.href;
+              const active = isActiveRoute(pathname, item.href, item.exact);
+              const Icon = routeIcons[item.href as keyof typeof routeIcons];
               return (
-                <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={isActive ? "page" : undefined}
-                    onClick={() => setActiveHref(item.href)}
-                    className={cn(
-                      "relative inline-block py-2 text-sm transition-colors hover:text-accent",
-                      isActive ? "text-ink" : "text-ink-muted",
-                    )}
-                  >
-                    {item.label}
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        "absolute inset-x-0 bottom-0.5 h-px origin-left bg-accent transition-transform duration-200",
-                        isActive ? "scale-x-100" : "scale-x-0",
-                      )}
-                    />
-                  </Link>
-                </li>
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "relative inline-flex w-fit items-center gap-2.5 hover:text-ink",
+                    active ? "text-ink" : "text-g500",
+                  )}
+                >
+                  {active ? (
+                    <span aria-hidden="true" className="w-[15px] text-center">
+                      →
+                    </span>
+                  ) : Icon ? (
+                    <Icon aria-hidden="true" size={15} strokeWidth={1.5} className="shrink-0" />
+                  ) : null}
+                  {item.label}
+                </Link>
               );
             })}
-          </ul>
-        </nav>
+          </div>
 
-        <button
-          ref={menuButtonRef}
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-label="Open menu"
-          aria-expanded={open}
-          aria-controls="mobile-menu"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-sm text-ink transition-colors hover:bg-accent-soft lg:hidden"
-        >
-          <Menu aria-hidden="true" size={22} strokeWidth={1.5} />
-        </button>
-      </div>
+          <div className="nav-rule" aria-hidden="true" />
+
+          <div className="flex flex-col gap-2.5">
+            {sectionNavigation.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className="relative inline-flex w-fit items-center gap-2.5 text-g500 hover:text-ink"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-6 flex shrink-0 flex-col gap-3.5">
+          <div className="nav-rule" aria-hidden="true" />
+          <div>
+            {site.availability ? (
+              <p className="flex items-center gap-2 font-mono text-[12px] text-g500">
+                <span
+                  aria-hidden="true"
+                  className="pulse-dot inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+                />
+                {site.availability}
+              </p>
+            ) : null}
+            {site.location ? (
+              <p className="mt-1.5 font-mono text-[10px] uppercase tracking-wider text-g400">
+                {site.location}
+              </p>
+            ) : null}
+          </div>
+          <div>
+            <p className="text-[12px] leading-relaxed text-g400">
+              For work, collabs &amp; everything else, reach me at
+            </p>
+            {site.email ? (
+              <a
+                href={`mailto:${site.email}`}
+                className="mt-1.5 inline-flex w-fit items-center gap-2 font-mono text-[12.5px] text-ink hover:text-g500"
+              >
+                <Mail aria-hidden="true" size={14} strokeWidth={1.5} />
+                {site.email}
+              </a>
+            ) : (
+              <p className="mt-1.5 font-mono text-[12px] text-g400">Email pending</p>
+            )}
+          </div>
+        </div>
+      </nav>
+
+      {/* Mobile top bar (<lg) */}
+      <header className="sticky top-0 z-50 border-b border-g200/70 bg-white/90 backdrop-blur-md lg:hidden">
+        <div className="mx-auto flex max-w-2xl items-center justify-between px-6 py-3">
+          <Link href="/" className="font-pixel text-[14px] leading-none">
+            {site.name}
+          </Link>
+          <button
+            ref={menuButtonRef}
+            type="button"
+            onClick={() => setOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            className="-mr-1 inline-flex h-8 w-8 items-center justify-center p-1 text-g700 hover:text-ink"
+          >
+            <Menu aria-hidden="true" size={20} strokeWidth={1.5} />
+          </button>
+        </div>
+      </header>
 
       <MobileMenu
         open={open}
-        activeHref={activeHref}
+        pathname={pathname}
         onClose={closeMenu}
-        onNavigate={setActiveHref}
       />
-    </header>
+    </>
   );
 }

@@ -1,3 +1,6 @@
+> Superseded by `docs/DESIGN_SPEC.md` (2027-01-02). The current site follows the
+> reference-led monochrome design described there. This file is kept for history only.
+
 # Design System — Premium Editorial Minimalism
 
 Status: Phase 1 proposal. Tokens will be implemented in `globals.css` in Phase 2.

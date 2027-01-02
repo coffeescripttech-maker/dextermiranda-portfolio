@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Check, Copy } from "lucide-react";
 
 export function CopyEmail({ email }: { email: string }) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
@@ -25,27 +24,24 @@ export function CopyEmail({ email }: { email: string }) {
   }
 
   const label =
-    status === "copied"
-      ? "Email address copied"
-      : status === "failed"
-        ? "Could not copy. Select the address instead."
-        : "Copy email address";
+    status === "copied" ? "Copied" : status === "failed" ? "Copy failed" : "Copy";
 
   return (
-    <button
-      type="button"
-      onClick={copy}
-      className="inline-flex min-h-11 items-center gap-2 rounded-[2px] border border-rule px-4 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-paper-elevated"
-    >
-      {status === "copied" ? (
-        <Check aria-hidden="true" size={16} strokeWidth={1.5} className="text-accent" />
-      ) : (
-        <Copy aria-hidden="true" size={16} strokeWidth={1.5} />
-      )}
-      {label}
+    <>
+      <button
+        type="button"
+        onClick={copy}
+        className="shrink-0 rounded-md bg-ink px-3 py-1.5 text-[12px] font-medium text-white hover:bg-g700"
+      >
+        {label}
+      </button>
       <span aria-live="polite" className="sr-only">
-        {status === "copied" ? "Email address copied to clipboard." : ""}
+        {status === "copied"
+          ? "Email address copied to clipboard."
+          : status === "failed"
+            ? "Could not copy. Select the address instead."
+            : ""}
       </span>
-    </button>
+    </>
   );
 }

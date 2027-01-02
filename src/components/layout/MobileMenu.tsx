@@ -1,18 +1,26 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { X } from "lucide-react";
 import Link from "next/link";
-import { navigation } from "@/data/navigation";
+import { Folder, House, Mail, User, X } from "lucide-react";
+import { navigation, sectionNavigation } from "@/data/navigation";
+import { site } from "@/data/site";
+import { cn } from "@/lib/utils";
+
+const routeIcons = {
+  "/": House,
+  "/about": User,
+  "/projects": Folder,
+  "/contact": Mail,
+} as const;
 
 interface MobileMenuProps {
   open: boolean;
-  activeHref: string | null;
+  pathname: string;
   onClose: () => void;
-  onNavigate: (href: string) => void;
 }
 
-export function MobileMenu({ open, activeHref, onClose, onNavigate }: MobileMenuProps) {
+export function MobileMenu({ open, pathname, onClose }: MobileMenuProps) {
   const panelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -23,9 +31,6 @@ export function MobileMenu({ open, activeHref, onClose, onNavigate }: MobileMenu
       'a[href], button:not([disabled])',
     );
     focusable?.[0]?.focus();
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -49,10 +54,7 @@ export function MobileMenu({ open, activeHref, onClose, onNavigate }: MobileMenu
     }
 
     document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("keydown", onKeyDown);
-      document.body.style.overflow = previousOverflow;
-    };
+    return () => document.removeEventListener("keydown", onKeyDown);
   }, [open, onClose]);
 
   if (!open) return null;
@@ -64,49 +66,100 @@ export function MobileMenu({ open, activeHref, onClose, onNavigate }: MobileMenu
       role="dialog"
       aria-modal="true"
       aria-label="Site menu"
-      className="fixed inset-0 z-50 flex flex-col bg-paper lg:hidden"
+      className="fixed inset-0 z-[60] flex flex-col bg-white lg:hidden"
     >
-      <div className="container-ed flex h-20 shrink-0 items-center justify-between">
-        <span className="font-serif text-2xl tracking-tight">Dexter Miranda</span>
+      <div className="flex shrink-0 items-center justify-between border-b border-g200 px-6 py-3">
+        <Link href="/" onClick={onClose} className="font-pixel text-[14px] leading-none">
+          {site.name}
+        </Link>
         <button
           type="button"
           onClick={onClose}
           aria-label="Close menu"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-sm text-ink transition-colors hover:bg-accent-soft"
+          className="-mr-1 inline-flex h-8 w-8 items-center justify-center p-1 text-g700 hover:text-ink"
         >
-          <X aria-hidden="true" size={22} strokeWidth={1.5} />
+          <X aria-hidden="true" size={20} strokeWidth={1.5} />
         </button>
       </div>
 
-      <nav aria-label="Mobile" className="container-ed flex flex-1 flex-col justify-center">
-        <ul className="flex flex-col">
-          {navigation.map((item, index) => {
-            const isActive = activeHref === item.href;
+      <nav
+        aria-label="Mobile"
+        className="flex flex-1 flex-col overflow-y-auto px-7 py-8 font-mono text-[16px]"
+      >
+        <div className="flex flex-col gap-4">
+          {navigation.map((item) => {
+            const active = item.exact
+              ? pathname === item.href
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const Icon = routeIcons[item.href as keyof typeof routeIcons];
             return (
-              <li key={item.href} className="border-t border-rule last:border-b">
-                <Link
-                  href={item.href}
-                  aria-current={isActive ? "page" : undefined}
-                  onClick={() => {
-                    onNavigate(item.href);
-                    onClose();
-                  }}
-                  className="flex items-baseline gap-5 py-5 font-serif text-4xl leading-none tracking-tight transition-colors hover:text-accent"
-                >
-                  <span className="text-label text-ink-muted" aria-hidden="true">
-                    0{index + 1}
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onClose}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  "relative inline-flex w-fit items-center gap-3 hover:text-ink",
+                  active ? "text-ink" : "text-g700",
+                )}
+              >
+                {active ? (
+                  <span aria-hidden="true" className="w-[17px] text-center">
+                    →
                   </span>
-                  {item.label}
-                </Link>
-              </li>
+                ) : Icon ? (
+                  <Icon aria-hidden="true" size={17} strokeWidth={1.5} className="shrink-0" />
+                ) : null}
+                {item.label}
+              </Link>
             );
           })}
-        </ul>
-      </nav>
+        </div>
 
-      <div className="container-ed pb-10">
-        <p className="text-label text-ink-muted">Software Developer / Creative Builder</p>
-      </div>
+        <div className="my-6 h-px bg-g200" aria-hidden="true" />
+
+        <div className="flex flex-col gap-4">
+          {sectionNavigation.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={onClose}
+              className="relative inline-flex w-fit items-center gap-3 text-g700 hover:text-ink"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </div>
+
+        <div className="mt-auto pt-10">
+          {site.availability ? (
+            <p className="flex items-center gap-2 text-[13px] text-g500">
+              <span
+                aria-hidden="true"
+                className="pulse-dot inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-accent"
+              />
+              {site.availability}
+            </p>
+          ) : null}
+          {site.location ? (
+            <p className="mt-1.5 text-[11px] uppercase tracking-wider text-g400">
+              {site.location}
+            </p>
+          ) : null}
+          <p className="mt-6 text-[12px] leading-relaxed text-g400">
+            For work, collabs &amp; everything else, reach me at
+          </p>
+          {site.email ? (
+            <a
+              href={`mailto:${site.email}`}
+              className="mt-1.5 inline-flex w-fit items-center gap-2 text-[13px] text-ink hover:text-g500"
+            >
+              <Mail aria-hidden="true" size={15} strokeWidth={1.5} />
+              {site.email}
+            </a>
+          ) : null}
+        </div>
+      </nav>
     </div>
   );
 }

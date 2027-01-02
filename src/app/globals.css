@@ -1,62 +1,24 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------
-   Design tokens — docs/DESIGN_SYSTEM.md
+   Design tokens — docs/DESIGN_SPEC.md
    ------------------------------------------------------------------ */
-:root {
-  --paper: #f8f7f4;
-  --paper-elevated: #ffffff;
-  --ink: #171717;
-  --ink-muted: #6b6a66;
-  --rule: #e5e3de;
-  --accent: #4f5d3a;
-  --accent-soft: #e9ece2;
-  --surface-dark: #181818;
-  --on-dark: #f8f7f4;
-  --on-dark-muted: #a8a6a0;
-  --rule-dark: #2e2e2e;
-
-  --gutter: 20px;
-  --container-max: 1440px;
-}
-
-@media (min-width: 768px) {
-  :root {
-    --gutter: 32px;
-  }
-}
-
-@media (min-width: 1024px) {
-  :root {
-    --gutter: 56px;
-  }
-}
-
-@media (min-width: 1440px) {
-  :root {
-    --gutter: 80px;
-  }
-}
-
 @theme inline {
-  --color-paper: var(--paper);
-  --color-paper-elevated: var(--paper-elevated);
-  --color-ink: var(--ink);
-  --color-ink-muted: var(--ink-muted);
-  --color-rule: var(--rule);
-  --color-accent: var(--accent);
-  --color-accent-soft: var(--accent-soft);
-  --color-surface-dark: var(--surface-dark);
-  --color-on-dark: var(--on-dark);
-  --color-on-dark-muted: var(--on-dark-muted);
-  --color-rule-dark: var(--rule-dark);
+  --color-paper: #ffffff;
+  --color-ink: #0a0a0a;
+  --color-g50: #fafafa;
+  --color-g100: #f5f5f5;
+  --color-g200: #e5e5e5;
+  --color-g300: #d4d4d4;
+  --color-g400: #a3a3a3;
+  --color-g500: #737373;
+  --color-g600: #525252;
+  --color-g700: #404040;
+  --color-accent: #4f5d3a;
 
-  --font-serif: var(--font-instrument-serif), ui-serif, Georgia, serif;
-  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-ibm-plex-mono), ui-monospace, "SFMono-Regular", monospace;
-
-  --shadow-sheet: 0 24px 60px -20px rgb(24 24 24 / 0.25);
-  --shadow-nav: 0 1px 0 0 var(--rule);
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-pixel: var(--font-geist-pixel), var(--font-geist-mono), ui-monospace, monospace;
 }
 
 /* ------------------------------------------------------------------
@@ -65,42 +27,57 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scroll-padding-top: 5.5rem;
+    scroll-padding-top: 5rem;
     -webkit-text-size-adjust: 100%;
   }
 
-  body {
-    background-color: var(--paper);
-    color: var(--ink);
-    font-family: var(--font-sans);
-    font-size: 1rem;
-    line-height: 1.65;
-    text-rendering: optimizeLegibility;
-  }
-
-  @media (min-width: 768px) {
-    body {
-      font-size: 1.0625rem;
+  @media (min-width: 1024px) {
+    html {
+      scroll-padding-top: 2rem;
     }
   }
 
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
   ::selection {
-    background-color: var(--accent);
-    color: var(--paper);
+    background: var(--color-ink);
+    color: #fff;
   }
 
   :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
     border-radius: 2px;
+  }
+
+  a,
+  button {
+    transition:
+      color 0.2s,
+      background-color 0.2s,
+      border-color 0.2s,
+      opacity 0.2s,
+      transform 0.2s;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
   }
 
   h1,
   h2,
   h3,
   h4 {
-    font-family: var(--font-serif);
-    font-weight: 400;
     text-wrap: balance;
   }
 
@@ -124,68 +101,264 @@
 }
 
 /* ------------------------------------------------------------------
-   Shared layout and type utilities
+   Frame: sidebar (14rem) + centred 42rem column inside a 59rem frame
    ------------------------------------------------------------------ */
-@layer components {
-  .container-ed {
-    width: 100%;
-    max-width: var(--container-max);
-    margin-inline: auto;
-    padding-inline: var(--gutter);
+.site-main {
+  position: relative;
+  z-index: 10;
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --site-frame: 59rem;
+    --site-rail: max(0px, calc((100vw - var(--site-frame)) / 2));
   }
 
-  .section-pad {
-    padding-block: clamp(5rem, 10vw, 10rem);
+  .site-nav {
+    left: var(--site-rail);
   }
 
-  .rule-top {
-    border-top: 1px solid var(--rule);
+  .site-main {
+    padding-left: calc(var(--site-rail) + 14rem);
+    padding-right: var(--site-rail);
+  }
+}
+
+/* ------------------------------------------------------------------
+   Halftone dot fields
+   ------------------------------------------------------------------ */
+.halftone {
+  background-image: radial-gradient(circle at center, rgba(10, 10, 10, 0.9) 1px, transparent 1.6px);
+  background-size: 9px 9px;
+}
+
+.halftone-wide {
+  background-size: 13px 13px;
+}
+
+.halftone-fine {
+  background-image: radial-gradient(circle at center, rgba(10, 10, 10, 0.9) 0.8px, transparent 1.3px);
+  background-size: 5px 5px;
+}
+
+.mask-tr {
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 100% 0%, #000 0%, transparent 65%);
+  mask-image: radial-gradient(ellipse 80% 80% at 100% 0%, #000 0%, transparent 65%);
+}
+
+.mask-bl {
+  -webkit-mask-image: radial-gradient(ellipse 80% 80% at 0% 100%, #000 0%, transparent 65%);
+  mask-image: radial-gradient(ellipse 80% 80% at 0% 100%, #000 0%, transparent 65%);
+}
+
+.mask-fade-x {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 30%, #000 70%, transparent);
+}
+
+.mask-fade-bottom {
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+}
+
+/* ------------------------------------------------------------------
+   Entrance: one short page-load sequence, disabled for reduced motion
+   ------------------------------------------------------------------ */
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.reveal {
+  opacity: 0;
+  animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.d1 {
+  animation-delay: 0.05s;
+}
+.d2 {
+  animation-delay: 0.12s;
+}
+.d3 {
+  animation-delay: 0.19s;
+}
+.d4 {
+  animation-delay: 0.26s;
+}
+.d5 {
+  animation-delay: 0.33s;
+}
+.d6 {
+  animation-delay: 0.4s;
+}
+
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+
+.pulse-dot {
+  animation: blink 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    animation: none !important;
   }
 
-  .text-hero {
-    font-family: var(--font-serif);
-    font-size: clamp(2.75rem, 7.5vw, 7rem);
-    line-height: 0.98;
-    letter-spacing: -0.02em;
+  .pulse-dot {
+    animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Sidebar hairline dividers
+   ------------------------------------------------------------------ */
+.nav-rule {
+  height: 1px;
+  flex: none;
+  background: linear-gradient(
+    to right,
+    transparent,
+    var(--color-g200) 28%,
+    var(--color-g200) 72%,
+    transparent
+  );
+}
+
+/* ------------------------------------------------------------------
+   Project deck
+   ------------------------------------------------------------------ */
+.deck {
+  position: relative;
+  height: 20rem;
+  margin-inline: calc(50% - 50vw);
+  overflow-x: clip;
+  overflow-y: visible;
+}
+
+@supports not (overflow-x: clip) {
+  .deck {
+    overflow-x: hidden;
+  }
+}
+
+@media (min-width: 640px) {
+  .deck {
+    height: 18.5rem;
+  }
+}
+
+@media (min-width: 768px) {
+  .deck {
+    margin-inline: 0;
+    overflow: visible;
+  }
+}
+
+.deck-card {
+  position: absolute;
+  top: 0.75rem;
+  left: 50%;
+  width: 18rem;
+  margin-left: -9rem;
+  transform-origin: center bottom;
+  transition:
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.35s ease,
+    opacity 0.35s ease;
+  will-change: transform;
+}
+
+@media (min-width: 640px) {
+  .deck-card {
+    width: 20.5rem;
+    margin-left: -10.25rem;
+  }
+}
+
+.deck-card.is-center {
+  transform: translateY(0) rotate(0deg) scale(1);
+  z-index: 30;
+  box-shadow: 0 26px 55px -22px rgba(10, 10, 10, 0.3);
+}
+
+.deck-card.is-left {
+  transform: translateX(-40%) translateY(14px) rotate(-16deg) scale(0.88);
+  z-index: 10;
+  box-shadow: 0 16px 32px -18px rgba(10, 10, 10, 0.25);
+}
+
+.deck-card.is-right {
+  transform: translateX(40%) translateY(14px) rotate(16deg) scale(0.88);
+  z-index: 20;
+  box-shadow: 0 16px 32px -18px rgba(10, 10, 10, 0.25);
+}
+
+.deck-card.is-back {
+  transform: translateY(18px) scale(0.8);
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.deck-card.is-left::after,
+.deck-card.is-right::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: rgb(255 255 255 / 0.4);
+  transition: background 0.35s ease;
+  pointer-events: none;
+}
+
+.deck-card.is-left:hover::after,
+.deck-card.is-right:hover::after {
+  background: rgb(255 255 255 / 0);
+}
+
+.deck-card.is-center:hover {
+  transform: translateY(-7px) scale(1.015);
+  box-shadow: 0 34px 65px -22px rgba(10, 10, 10, 0.34);
+}
+
+.deck-card.is-left:hover {
+  transform: translateX(-45%) translateY(2px) rotate(-12deg) scale(0.92);
+  z-index: 25;
+}
+
+.deck-card.is-right:hover {
+  transform: translateX(45%) translateY(2px) rotate(12deg) scale(0.92);
+  z-index: 25;
+}
+
+.deck-card:not(.is-center) a {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck-card,
+  .deck-card.is-center:hover,
+  .deck-card.is-left:hover,
+  .deck-card.is-right:hover {
+    transition: none;
   }
 
-  .text-title {
-    font-family: var(--font-serif);
-    font-size: clamp(2.25rem, 5vw, 4.5rem);
-    line-height: 1.02;
-    letter-spacing: -0.015em;
-  }
-
-  .text-section {
-    font-family: var(--font-serif);
-    font-size: clamp(1.875rem, 3.6vw, 3.25rem);
-    line-height: 1.06;
-    letter-spacing: -0.01em;
-  }
-
-  .text-project {
-    font-family: var(--font-serif);
-    font-size: clamp(1.5rem, 2.4vw, 2.25rem);
-    line-height: 1.1;
-    letter-spacing: -0.005em;
-  }
-
-  .text-lead {
-    font-size: clamp(1.125rem, 1.4vw, 1.375rem);
-    line-height: 1.5;
-    max-width: 54ch;
-  }
-
-  .text-label {
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    font-weight: 400;
-    line-height: 1.4;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .prose-ed {
-    max-width: 62ch;
+  .deck-card.is-center:hover {
+    transform: none;
   }
 }

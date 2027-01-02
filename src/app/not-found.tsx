@@ -1,25 +1,27 @@
 import Link from "next/link";
-import { ButtonLink } from "@/components/ui/Button";
 
 export default function NotFound() {
   return (
-    <section className="container-ed section-pad">
-      <p className="text-label flex items-center gap-3 border-t border-rule pt-5 text-ink-muted">
-        <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
-        404
+    <section className="reveal flex flex-col items-start pb-24 pt-20 sm:pt-28">
+      <p className="font-mono text-[11px] uppercase tracking-wider text-g400">404</p>
+      <h1 className="mt-4 font-pixel text-3xl leading-none sm:text-[2.15rem]">
+        page not found
+      </h1>
+      <p className="mt-4 max-w-[44ch] text-[14px] leading-relaxed text-g600">
+        That page does not exist or has moved. Use the links to find your way back.
       </p>
-      <h1 className="text-title mt-14 max-w-[14ch] md:mt-20">This page does not exist.</h1>
-      <p className="text-lead mt-8 text-ink-muted">
-        The address may be misspelled, or the page may have moved. Try one of the links
-        below instead.
-      </p>
-      <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-4">
-        <ButtonLink href="/">Back to home</ButtonLink>
+      <div className="mt-6 flex flex-wrap items-center gap-2">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-white hover:bg-g700"
+        >
+          Back home →
+        </Link>
         <Link
           href="/projects"
-          className="text-sm font-medium underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
+          className="inline-flex items-center gap-2 rounded-lg border border-g300 px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-ink hover:border-ink"
         >
-          View projects
+          See projects
         </Link>
       </div>
     </section>

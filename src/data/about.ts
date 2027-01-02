@@ -8,7 +8,7 @@ import type { ProcessStep } from "@/types";
 export const aboutPage = {
   label: "About",
   title: "A developer who cares about how things work and how they feel.",
-  lead: null as string | null,
+  lead: "I build web products end to end, with care for clear logic and clear interfaces." as string | null,
   draft: true,
 };
 

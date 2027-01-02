@@ -1,94 +1,93 @@
 import Image from "next/image";
 import { ExternalLink } from "lucide-react";
 import { GithubIcon } from "@/components/ui/BrandIcons";
-import { cn } from "@/lib/utils";
 import type { Project } from "@/types";
 
 function DetailSection({
-  index,
   label,
   children,
 }: {
-  index: string;
   label: string;
   children: React.ReactNode;
 }) {
   return (
     <section
       aria-label={label}
-      className="grid gap-5 border-t border-rule py-10 md:grid-cols-12 md:gap-8 md:py-14"
+      className="grid gap-2 border-t border-g200 py-7 sm:grid-cols-[10rem_1fr] sm:gap-6"
     >
-      <p className="text-label text-ink-muted md:col-span-3 md:pt-1">
-        {index} — {label}
-      </p>
-      <div className="md:col-span-8 md:col-start-5">{children}</div>
+      <h2 className="pt-0.5 font-mono text-[10.5px] uppercase tracking-wider text-g400">
+        {label}
+      </h2>
+      <div className="min-w-0">{children}</div>
     </section>
   );
 }
 
 function Prose({ text }: { text: string }) {
-  return <p className="prose-ed text-ink-muted">{text}</p>;
+  return <p className="text-[13.5px] leading-relaxed text-g600">{text}</p>;
 }
 
 function BulletList({ items }: { items: string[] }) {
   return (
-    <ul className="flex flex-col gap-3">
+    <ul className="flex flex-col gap-2">
       {items.map((line) => (
-        <li key={line} className="flex gap-3">
+        <li key={line} className="flex gap-2.5">
           <span
             aria-hidden="true"
-            className="mt-[0.7em] h-1 w-1 shrink-0 rounded-full bg-accent"
+            className="mt-[0.6em] h-1 w-1 shrink-0 rounded-full bg-g300"
           />
-          <span className="prose-ed">{line}</span>
+          <span className="text-[13.5px] leading-relaxed text-g600">{line}</span>
         </li>
       ))}
     </ul>
   );
 }
 
-interface ProjectDetailsProps {
-  project: Project;
+function EntryList({ items }: { items: { title: string; body: string }[] }) {
+  return (
+    <div className="flex flex-col gap-5">
+      {items.map((entry) => (
+        <div key={entry.title}>
+          <h3 className="text-[14px] font-semibold leading-snug text-ink">{entry.title}</h3>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-g600">{entry.body}</p>
+        </div>
+      ))}
+    </div>
+  );
 }
 
-/**
- * Case study body. Renders the fourteen required blocks in order.
- * Empty optional lists are omitted instead of filled with invented content.
- */
-export function ProjectDetails({ project }: ProjectDetailsProps) {
+export function ProjectDetails({ project }: { project: Project }) {
   const study = project.caseStudy;
   if (!study) return null;
 
-  let n = 0;
-  const next = () => String(++n).padStart(2, "0");
-
   return (
-    <div className="container-ed pb-24 md:pb-32">
-      <DetailSection index={next()} label="Overview">
+    <div className="reveal d2 pb-16">
+      <DetailSection label="Overview">
         <Prose text={study.overview} />
       </DetailSection>
 
-      <DetailSection index={next()} label="The problem">
+      <DetailSection label="The problem">
         <Prose text={study.problem} />
       </DetailSection>
 
       {study.objectives.length > 0 ? (
-        <DetailSection index={next()} label="Objectives">
+        <DetailSection label="Objectives">
           <BulletList items={study.objectives} />
         </DetailSection>
       ) : null}
 
-      <DetailSection index={next()} label="My role">
-        <p className="font-serif text-2xl leading-snug md:text-3xl">{study.role}</p>
-        <p className="prose-ed mt-4 text-ink-muted">{study.contribution}</p>
+      <DetailSection label="My role">
+        <p className="text-[15px] font-semibold leading-snug text-ink">{study.role}</p>
+        <p className="mt-2 text-[13.5px] leading-relaxed text-g600">{study.contribution}</p>
       </DetailSection>
 
       {study.stack.length > 0 ? (
-        <DetailSection index={next()} label="Technology stack">
-          <ul className="flex flex-wrap gap-1.5">
+        <DetailSection label="Technology stack">
+          <ul className="flex flex-wrap gap-2">
             {study.stack.map((tech) => (
               <li
                 key={tech}
-                className="rounded-[2px] bg-accent-soft px-2 py-1 font-mono text-xs text-ink"
+                className="rounded-md border border-g200 bg-white px-2.5 py-1 font-mono text-[12px] text-g600"
               >
                 {tech}
               </li>
@@ -98,56 +97,43 @@ export function ProjectDetails({ project }: ProjectDetailsProps) {
       ) : null}
 
       {study.technicalDecisions.length > 0 ? (
-        <DetailSection index={next()} label="Architecture and technical decisions">
-          <div className="flex flex-col gap-8">
-            {study.technicalDecisions.map((entry) => (
-              <div key={entry.title}>
-                <h2 className="text-project">{entry.title}</h2>
-                <p className="prose-ed mt-3 text-ink-muted">{entry.body}</p>
-              </div>
-            ))}
-          </div>
+        <DetailSection label="Architecture and technical decisions">
+          <EntryList items={study.technicalDecisions} />
         </DetailSection>
       ) : null}
 
       {study.process.length > 0 ? (
-        <DetailSection index={next()} label="Design and development process">
-          <div className="flex flex-col gap-8">
-            {study.process.map((entry) => (
-              <div key={entry.title}>
-                <h2 className="text-project">{entry.title}</h2>
-                <p className="prose-ed mt-3 text-ink-muted">{entry.body}</p>
-              </div>
-            ))}
-          </div>
+        <DetailSection label="Design and development process">
+          <EntryList items={study.process} />
         </DetailSection>
       ) : null}
 
       {study.features.length > 0 ? (
-        <DetailSection index={next()} label="Key features">
-          <div className="flex flex-col gap-8">
-            {study.features.map((entry) => (
-              <div key={entry.title}>
-                <h2 className="text-project">{entry.title}</h2>
-                <p className="prose-ed mt-3 text-ink-muted">{entry.body}</p>
-              </div>
-            ))}
-          </div>
+        <DetailSection label="Key features">
+          <EntryList items={study.features} />
         </DetailSection>
       ) : null}
 
       {study.challenges.length > 0 ? (
-        <DetailSection index={next()} label="Challenges and solutions">
-          <div className="flex flex-col gap-8">
+        <DetailSection label="Challenges and solutions">
+          <div className="flex flex-col gap-5">
             {study.challenges.map((entry) => (
-              <div key={entry.challenge} className="grid gap-3 sm:grid-cols-2 sm:gap-8">
+              <div key={entry.challenge} className="grid gap-3 sm:grid-cols-2 sm:gap-6">
                 <div>
-                  <h2 className="text-label text-ink-muted">Challenge</h2>
-                  <p className="mt-2">{entry.challenge}</p>
+                  <h3 className="font-mono text-[10px] uppercase tracking-wider text-g400">
+                    Challenge
+                  </h3>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-ink">
+                    {entry.challenge}
+                  </p>
                 </div>
                 <div>
-                  <h2 className="text-label text-ink-muted">Solution</h2>
-                  <p className="mt-2 text-ink-muted">{entry.solution}</p>
+                  <h3 className="font-mono text-[10px] uppercase tracking-wider text-g400">
+                    Solution
+                  </h3>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-g600">
+                    {entry.solution}
+                  </p>
                 </div>
               </div>
             ))}
@@ -155,33 +141,35 @@ export function ProjectDetails({ project }: ProjectDetailsProps) {
         </DetailSection>
       ) : null}
 
-      <DetailSection index={next()} label="Verified outcomes">
+      <DetailSection label="Verified outcomes">
         {study.outcomes.length > 0 ? (
           <BulletList items={study.outcomes} />
         ) : (
-          <p className="prose-ed text-ink-muted">
-            No measured outcomes are reported for this project yet. Only results that can be
-            verified appear here.
+          <p className="text-[13.5px] leading-relaxed text-g600">
+            No measured outcomes are reported for this project yet. Only results that can
+            be verified appear here.
           </p>
         )}
       </DetailSection>
 
       {project.screenshots.length > 0 ? (
-        <DetailSection index={next()} label="Screenshots">
-          <div className="flex flex-col gap-8">
+        <DetailSection label="Screenshots">
+          <div className="flex flex-col gap-6">
             {project.screenshots.map((shot) => (
               <figure key={shot.src}>
-                <div className="overflow-hidden border border-rule bg-paper-elevated">
+                <div className="overflow-hidden rounded-xl border border-g200 bg-white">
                   <Image
                     src={shot.src}
                     alt={shot.alt}
                     width={shot.width}
                     height={shot.height}
-                    sizes="(min-width: 1024px) 60vw, 100vw"
+                    sizes="(min-width: 1024px) 624px, 100vw"
                     className="h-auto w-full"
                   />
                 </div>
-                <figcaption className="mt-3 text-sm text-ink-muted">{shot.alt}</figcaption>
+                <figcaption className="mt-2.5 text-[12px] leading-relaxed text-g500">
+                  {shot.alt}
+                </figcaption>
               </figure>
             ))}
           </div>
@@ -189,19 +177,17 @@ export function ProjectDetails({ project }: ProjectDetailsProps) {
       ) : null}
 
       {project.liveUrl || project.repoUrl ? (
-        <DetailSection index={next()} label="Live demo and source code">
-          <div className="flex flex-wrap gap-3">
+        <DetailSection label="Live demo and source code">
+          <div className="flex flex-wrap items-center gap-2">
             {project.liveUrl ? (
               <a
                 href={project.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(
-                  "inline-flex min-h-11 items-center gap-2 rounded-[2px] bg-ink px-5 text-sm font-medium text-paper transition-colors hover:bg-accent",
-                )}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-ink px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-white hover:bg-g700"
               >
                 Visit live demo
-                <ExternalLink aria-hidden="true" size={15} strokeWidth={1.5} />
+                <ExternalLink aria-hidden="true" size={13} strokeWidth={1.5} />
               </a>
             ) : null}
             {project.repoUrl ? (
@@ -209,9 +195,9 @@ export function ProjectDetails({ project }: ProjectDetailsProps) {
                 href={project.repoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex min-h-11 items-center gap-2 rounded-[2px] border border-rule px-5 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-paper-elevated"
+                className="inline-flex items-center gap-2 rounded-lg border border-g300 px-3 py-2 font-mono text-[11px] uppercase tracking-wider text-ink hover:border-ink"
               >
-                <GithubIcon size={15} />
+                <GithubIcon size={13} />
                 View source code
               </a>
             ) : null}

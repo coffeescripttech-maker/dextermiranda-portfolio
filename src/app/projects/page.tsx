@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { Reveal } from "@/components/motion/Reveal";
 import { ProjectGrid } from "@/components/projects/ProjectGrid";
-import { PageHeader } from "@/components/ui/PageHeader";
+import { PageIntro } from "@/components/ui/PageIntro";
 import { getPublishedProjects } from "@/data/projects";
 import { pageMetadata } from "@/lib/seo";
 
@@ -17,32 +16,25 @@ export default function ProjectsPage() {
 
   return (
     <>
-      <PageHeader
-        label="Projects"
-        title="Selected work and case studies."
-        lead="Each project tells the story behind the build: the problem, the decisions, and what changed."
+      <PageIntro
+        title="projects"
+        lead="Web applications, tools, and websites I have designed and built. Each case study covers the problem, the decisions, and what I learned."
       />
 
-      <section aria-label="Project gallery" className="container-ed pb-24 md:pb-32">
+      <section aria-label="Project gallery" className="reveal d2 pb-16">
         {projects.length > 0 ? (
           <ProjectGrid projects={projects} />
         ) : (
-          <Reveal>
-            <div className="border border-rule bg-paper-elevated">
-              <div className="flex aspect-[16/10] flex-col items-center justify-center gap-3 px-6 text-center md:aspect-[21/9]">
-                <p className="text-label text-ink-muted">Projects pending</p>
-                <p className="max-w-[40ch] text-sm text-ink-muted">
-                  Real projects will appear here with genuine screenshots, not mockups or
-                  sample work.
-                </p>
-              </div>
-            </div>
-            <p className="mt-5 max-w-[62ch] text-sm text-ink-muted">
-              No case studies are published yet. Each one will include the problem,
-              objectives, role, stack, technical decisions, features, challenges, and
-              verified outcomes.
+          <div className="rounded-2xl border border-g200 bg-white p-5">
+            <p className="font-mono text-[11px] uppercase tracking-wider text-g400">
+              Projects pending
             </p>
-          </Reveal>
+            <p className="mt-2 max-w-[56ch] text-[13px] leading-relaxed text-g500">
+              Real projects will appear here with genuine screenshots, not mockups or
+              sample work. Each case study will include the problem, objectives, role,
+              stack, technical decisions, features, challenges, and verified outcomes.
+            </p>
+          </div>
         )}
       </section>
     </>

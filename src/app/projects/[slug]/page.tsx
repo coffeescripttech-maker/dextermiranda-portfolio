@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExternalLink } from "lucide-react";
-import { Reveal } from "@/components/motion/Reveal";
+import { Tag } from "lucide-react";
 import { ProjectDetails } from "@/components/projects/ProjectDetails";
-import { GithubIcon } from "@/components/ui/BrandIcons";
 import { getProjectBySlug, getProjectSlugs } from "@/data/projects";
 import { pageMetadata } from "@/lib/seo";
-import { displayUrl } from "@/lib/utils";
 
 interface ProjectPageProps {
   params: Promise<{ slug: string }>;
@@ -41,75 +38,48 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
 
   return (
     <article>
-      <header className="container-ed pb-14 pt-10 md:pb-20 md:pt-16">
-        <p className="text-label flex items-center gap-3 border-t border-rule pt-5">
-          <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
-          {project.category}
-          {project.year ? <span className="text-ink-muted">/ {project.year}</span> : null}
+      <header className="reveal pb-8 pt-16 sm:pt-24">
+        <Link
+          href="/projects"
+          className="font-mono text-[11px] uppercase tracking-wider text-g500 hover:text-ink"
+        >
+          ← all projects
+        </Link>
+
+        <div className="mt-6 flex flex-wrap items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-white">
+            <Tag aria-hidden="true" size={9} strokeWidth={2} />
+            {project.category}
+          </span>
+          {project.year ? (
+            <span className="rounded-full border border-g300 px-2 py-0.5 font-mono text-[9px] uppercase tracking-wider text-g500">
+              {project.year}
+            </span>
+          ) : null}
+        </div>
+
+        <h1 className="mt-4 font-pixel text-[26px] leading-tight sm:text-[32px]">
+          {project.name}
+        </h1>
+        <p className="mt-4 max-w-[54ch] text-[14px] leading-relaxed text-g600">
+          {project.intro}
         </p>
 
-        <h1 className="text-title mt-14 max-w-[18ch] md:mt-20">{project.name}</h1>
-        <p className="text-lead mt-8 text-ink-muted">{project.intro}</p>
-
-        <dl className="mt-12 grid gap-x-8 gap-y-6 border-t border-rule pt-6 text-sm sm:grid-cols-3 md:mt-16">
+        <dl className="mt-7 grid gap-4 border-t border-g200 pt-5 text-[13px] sm:grid-cols-2 sm:gap-6">
           <div>
-            <dt className="text-label text-ink-muted">Role</dt>
-            <dd className="mt-2">{project.role}</dd>
+            <dt className="font-mono text-[10px] uppercase tracking-wider text-g400">Role</dt>
+            <dd className="mt-1.5 text-g700">{project.role}</dd>
           </div>
           <div>
-            <dt className="text-label text-ink-muted">Contribution</dt>
-            <dd className="mt-2">{project.contribution}</dd>
-          </div>
-          <div>
-            <dt className="text-label text-ink-muted">Stack</dt>
-            <dd className="mt-2 flex flex-wrap gap-1.5">
-              {project.stack.map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-[2px] bg-accent-soft px-2 py-1 font-mono text-xs text-ink"
-                >
-                  {tech}
-                </span>
-              ))}
-            </dd>
+            <dt className="font-mono text-[10px] uppercase tracking-wider text-g400">
+              Contribution
+            </dt>
+            <dd className="mt-1.5 text-g700">{project.contribution}</dd>
           </div>
         </dl>
-
-        <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium">
-          {project.liveUrl ? (
-            <a
-              href={project.liveUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-            >
-              Live demo — {displayUrl(project.liveUrl)}
-              <ExternalLink aria-hidden="true" size={14} strokeWidth={1.5} />
-            </a>
-          ) : null}
-          {project.repoUrl ? (
-            <a
-              href={project.repoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-            >
-              <GithubIcon size={14} />
-              Source code
-            </a>
-          ) : null}
-          <Link
-            href="/projects"
-            className="text-ink-muted underline decoration-rule decoration-1 underline-offset-4 transition-colors hover:text-accent hover:decoration-accent"
-          >
-            All projects
-          </Link>
-        </div>
       </header>
 
-      <Reveal>
-        <ProjectDetails project={project} />
-      </Reveal>
+      <ProjectDetails project={project} />
     </article>
   );
 }

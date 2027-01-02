@@ -1,28 +1,28 @@
 import type { SkillGroup } from "@/types";
 
 /**
- * Only confirmed technologies are shown. The brief lists the target stack;
- * each group stays hidden until Dexter confirms it (`confirmed: true`).
- * To confirm a group, set confirmed: true and keep only items he actually uses.
+ * SAMPLE DATA — the groups below are confirmed only so the section renders
+ * during preview. Confirm each item against real skills before launch.
+ * No ratings or percentages.
  */
 export const skillGroups: SkillGroup[] = [
   {
     title: "Frontend",
     description: "Interfaces, component systems, and responsive layout.",
     items: ["React", "Next.js", "TypeScript", "JavaScript", "Tailwind CSS"],
-    confirmed: false,
+    confirmed: true, // SAMPLE
   },
   {
     title: "Backend",
     description: "Server logic, data flow, and APIs.",
-    items: ["Node.js", "APIs"],
-    confirmed: false,
+    items: ["Node.js", "APIs", "PostgreSQL"],
+    confirmed: true, // SAMPLE
   },
   {
     title: "Tools",
     description: "Daily workflow and delivery.",
-    items: ["Git", "GitHub", "VS Code"],
-    confirmed: false,
+    items: ["Git", "GitHub", "VS Code", "Vercel"],
+    confirmed: true, // SAMPLE
   },
 ];
 
